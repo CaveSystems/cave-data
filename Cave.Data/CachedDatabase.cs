@@ -47,6 +47,9 @@ public class CachedDatabase : IDatabase
     /// <inheritdoc/>
     public IList<string> TableNames => tables.Keys.ToArray();
 
+    /// <summary>Gets view names from the underlying database without adding them to the table cache.</summary>
+    public IList<string> ViewNames => database.GetViewNames();
+
     #endregion Public Properties
 
     #region Public Indexers

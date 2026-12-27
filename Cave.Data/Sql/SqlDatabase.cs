@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Cave.Data.Sql;
 
@@ -35,10 +37,21 @@ public abstract class SqlDatabase : Database
 
     #endregion Protected Properties
 
+    #region Protected Methods
+
+    /// <summary>Reads object names from the first column of a catalog query.</summary>
+    protected string[] QueryNames(string catalog, SqlCmd command) =>
+        SqlStorage.QueryUnchecked(command, Name, catalog).Select(row => row[0]?.ToString()).Where(name => name is not null).ToArray()!;
+
+    #endregion Protected Methods
+
     #region Public Properties
 
     /// <summary>Gets a value indicating whether this instance was closed.</summary>
     public override bool IsClosed => closed;
+
+    /// <summary>Gets the names of views separately from <see cref="Database.TableNames"/>.</summary>
+    public virtual IList<string> ViewNames => [];
 
     #endregion Public Properties
 

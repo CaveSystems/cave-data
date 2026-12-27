@@ -12,18 +12,8 @@ public sealed class MssqlDatabase : SqlDatabase
     #region Protected Methods
 
     /// <inheritdoc/>
-    protected override string[] GetTableNames()
-    {
-        var result = new List<string>();
-        var rows = SqlStorage.QueryUnchecked("EXEC stables @table_owner='dbo',@table_qualifier='" + Name + "';");
-        foreach (var row in rows)
-        {
-            var tableName = row[2]?.ToString();
-            if (tableName is not null) result.Add(tableName);
-        }
-
-        return [.. result];
-    }
+    protected override string[] GetTableNames() =>
+        QueryNames("TABLES", "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_TYPE = 'BASE TABLE'");
 
     #endregion Protected Methods
 
@@ -64,6 +54,10 @@ public sealed class MssqlDatabase : SqlDatabase
             }
         }
     }
+
+    /// <inheritdoc/>
+    public override IList<string> ViewNames =>
+        QueryNames("TABLES", "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_TYPE = 'VIEW'");
 
     #endregion Public Properties
 

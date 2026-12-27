@@ -145,6 +145,17 @@ public static class IDatabaseExtensions
         table = GetTable<TKey, TStruct>(database, null, flags, excludedFields);
     }
 
+    /// <summary>Gets view names separately from the database's table names.</summary>
+    /// <param name="database">The database to query.</param>
+    /// <returns>The view names, or an empty list if the database does not support views.</returns>
+    public static IList<string> GetViewNames(this IDatabase database) => database switch
+    {
+        null => throw new ArgumentNullException(nameof(database)),
+        Sql.SqlDatabase sql => sql.ViewNames,
+        CachedDatabase cached => cached.ViewNames,
+        _ => [],
+    };
+
     /// <summary>Copies the whole database into a new <see cref="MemoryDatabase"/> instance.</summary>
     /// <param name="source">The database to copy.</param>
     /// <param name="predicate">A function to filter which tables to copy. If <c>null</c>, all tables are copied.</param>

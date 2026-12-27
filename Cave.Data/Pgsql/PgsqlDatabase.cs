@@ -1,6 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using System.Text;
 using Cave.Data.Sql;
 
@@ -13,7 +13,7 @@ public sealed class PgsqlDatabase : SqlDatabase
 
     /// <inheritdoc/>
     protected override string[] GetTableNames() =>
-        SqlStorage.QueryUnchecked(database: Name, table: "pg_tables", cmd: "SELECT tablename FROM pg_tables").Select(r => r[0]?.ToString()).Where(s => s is not null).ToArray()!;
+        QueryNames("pg_tables", "SELECT tablename FROM pg_tables");
 
     #endregion Protected Methods
 
@@ -53,6 +53,10 @@ public sealed class PgsqlDatabase : SqlDatabase
             }
         }
     }
+
+    /// <inheritdoc/>
+    public override IList<string> ViewNames =>
+        QueryNames("pg_views", "SELECT viewname FROM pg_views WHERE schemaname NOT IN ('pg_catalog', 'information_schema')");
 
     #endregion Public Properties
 
