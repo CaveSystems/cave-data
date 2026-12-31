@@ -147,12 +147,12 @@ public static class IDatabaseExtensions
 
     /// <summary>Gets view names separately from the database's table names.</summary>
     /// <param name="database">The database to query.</param>
-    /// <returns>The view names, or an empty list if the database does not support views.</returns>
-    public static IList<string> GetViewNames(this IDatabase database) => database switch
+    /// <returns>The view names, or an empty array if the database does not support views.</returns>
+    public static string[] GetViewNames(this IDatabase database) => database switch
     {
         null => throw new ArgumentNullException(nameof(database)),
-        Sql.SqlDatabase sql => sql.ViewNames,
-        CachedDatabase cached => cached.ViewNames,
+        Sql.SqlDatabase sql => sql.GetViewNames(),
+        CachedDatabase cached => cached.GetViewNames(),
         _ => [],
     };
 

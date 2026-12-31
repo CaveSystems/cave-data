@@ -51,10 +51,6 @@ public sealed class SqliteDatabase : SqlDatabase
     /// <inheritdoc/>
     public override bool IsSecure => true;
 
-    /// <inheritdoc/>
-    public override IList<string> ViewNames =>
-        QueryNames("sqlite_master", "SELECT name FROM sqlite_master WHERE type = 'view'");
-
     #endregion Public Properties
 
     #region Public Methods
@@ -134,6 +130,10 @@ public sealed class SqliteDatabase : SqlDatabase
 
     /// <inheritdoc/>
     public override ITable GetTable(string tableName, TableFlags flags) => SqliteTable.Connect(this, flags, tableName);
+
+    /// <inheritdoc/>
+    public override string[] GetViewNames() =>
+        QueryNames("sqlite_master", "SELECT name FROM sqlite_master WHERE type = 'view'");
 
     #endregion Public Methods
 }

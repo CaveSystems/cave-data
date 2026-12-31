@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Cave.Data.Sql;
@@ -55,10 +54,6 @@ public sealed class MysqlDatabase : SqlDatabase
             }
         }
     }
-
-    /// <inheritdoc/>
-    public override IList<string> ViewNames =>
-        QueryNames("TABLES", "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'VIEW'");
 
     #endregion Public Properties
 
@@ -454,6 +449,10 @@ public sealed class MysqlDatabase : SqlDatabase
 
     /// <inheritdoc/>
     public override ITable GetTable(string tableName, TableFlags flags) => MysqlTable.Connect(this, flags, tableName);
+
+    /// <inheritdoc/>
+    public override string[] GetViewNames() =>
+        QueryNames("TABLES", "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'VIEW'");
 
     #endregion Public Methods
 }

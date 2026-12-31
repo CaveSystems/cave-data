@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 
 namespace Cave.Data.Sql;
@@ -50,9 +49,6 @@ public abstract class SqlDatabase : Database
     /// <summary>Gets a value indicating whether this instance was closed.</summary>
     public override bool IsClosed => closed;
 
-    /// <summary>Gets the names of views separately from <see cref="Database.TableNames"/>.</summary>
-    public virtual IList<string> ViewNames => [];
-
     #endregion Public Properties
 
     #region Public Methods
@@ -71,6 +67,9 @@ public abstract class SqlDatabase : Database
     /// <inheritdoc/>
     public override void DeleteTable(string tableName) =>
         SqlStorage.Execute(database: Name, table: tableName, cmd: "DROP TABLE " + SqlStorage.FQTN(Name, tableName));
+
+    /// <summary>Gets the names of views separately from <see cref="Database.TableNames"/>.</summary>
+    public virtual string[] GetViewNames() => [];
 
     #endregion Public Methods
 }

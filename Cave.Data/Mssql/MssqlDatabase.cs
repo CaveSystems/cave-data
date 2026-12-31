@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Text;
 using Cave.Data.Sql;
 using Cave.IO;
@@ -54,10 +53,6 @@ public sealed class MssqlDatabase : SqlDatabase
             }
         }
     }
-
-    /// <inheritdoc/>
-    public override IList<string> ViewNames =>
-        QueryNames("TABLES", "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_TYPE = 'VIEW'");
 
     #endregion Public Properties
 
@@ -307,6 +302,10 @@ public sealed class MssqlDatabase : SqlDatabase
 
     /// <inheritdoc/>
     public override ITable GetTable(string tableName, TableFlags flags) => MssqlTable.Connect(this, flags, tableName);
+
+    /// <inheritdoc/>
+    public override string[] GetViewNames() =>
+        QueryNames("TABLES", "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_TYPE = 'VIEW'");
 
     #endregion Public Methods
 }

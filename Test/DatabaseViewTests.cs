@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using Cave;
 using Cave.Data;
+using Cave.Data.Sql;
 using Cave.Data.Sqlite;
 using NUnit.Framework;
 
@@ -17,6 +18,16 @@ public class DatabaseViewTests
         var database = new MemoryStorage().CreateDatabase("db");
         Assert.IsEmpty(database.GetViewNames());
         Assert.IsEmpty(new CachedDatabase(database).GetViewNames());
+    }
+
+    [Test]
+    public void ViewNamesAreExposedAsMethods()
+    {
+        foreach (var type in new[] { typeof(SqlDatabase), typeof(CachedDatabase), typeof(IDatabaseExtensions) })
+        {
+            Assert.IsNull(type.GetProperty("ViewNames"), type.Name);
+            Assert.AreEqual(typeof(string[]), type.GetMethod(nameof(IDatabaseExtensions.GetViewNames))?.ReturnType, type.Name);
+        }
     }
 
 #if NET8_0

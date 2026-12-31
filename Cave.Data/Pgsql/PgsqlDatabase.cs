@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
 using Cave.Data.Sql;
@@ -53,10 +52,6 @@ public sealed class PgsqlDatabase : SqlDatabase
             }
         }
     }
-
-    /// <inheritdoc/>
-    public override IList<string> ViewNames =>
-        QueryNames("pg_views", "SELECT viewname FROM pg_views WHERE schemaname NOT IN ('pg_catalog', 'information_schema')");
 
     #endregion Public Properties
 
@@ -382,6 +377,10 @@ public sealed class PgsqlDatabase : SqlDatabase
 
     /// <inheritdoc/>
     public override ITable GetTable(string tableName, TableFlags flags = default) => PgsqlTable.Connect(this, flags, tableName);
+
+    /// <inheritdoc/>
+    public override string[] GetViewNames() =>
+        QueryNames("pg_views", "SELECT viewname FROM pg_views WHERE schemaname NOT IN ('pg_catalog', 'information_schema')");
 
     #endregion Public Methods
 }

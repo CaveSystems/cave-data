@@ -47,9 +47,6 @@ public class CachedDatabase : IDatabase
     /// <inheritdoc/>
     public IList<string> TableNames => tables.Keys.ToArray();
 
-    /// <summary>Gets view names from the underlying database without adding them to the table cache.</summary>
-    public IList<string> ViewNames => database.GetViewNames();
-
     #endregion Public Properties
 
     #region Public Indexers
@@ -101,6 +98,9 @@ public class CachedDatabase : IDatabase
 
     /// <inheritdoc/>
     public ITable GetTable(RowLayout layout, TableFlags flags = default) => database.GetTable(layout, flags);
+
+    /// <summary>Gets view names from the underlying database without adding them to the table cache.</summary>
+    public string[] GetViewNames() => database.GetViewNames();
 
     /// <inheritdoc/>
     public bool HasTable(string tableName) => tables.Keys.Any(t => string.Equals(tableName, t, TableNameComparison));
