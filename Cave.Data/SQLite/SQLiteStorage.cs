@@ -59,6 +59,10 @@ public sealed class SqliteStorage : SqlStorage
             : (Activator.CreateInstance(type) as IDbConnection) ?? throw new InvalidOperationException($"CreateInstance({type}) returned null!");
     }
 
+    /// <inheritdoc/>
+    /// <remarks>SQLite supplies its schema through the reader and has no information_schema.COLUMNS.</remarks>
+    protected override RowLayout UpdateSchema(RowLayout layout, string database, string table) => layout;
+
     #endregion Protected Methods
 
     #region Protected Internal Properties

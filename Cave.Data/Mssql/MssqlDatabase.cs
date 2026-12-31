@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Text;
 using Cave.Data.Sql;
 using Cave.IO;
@@ -12,18 +11,8 @@ public sealed class MssqlDatabase : SqlDatabase
     #region Protected Methods
 
     /// <inheritdoc/>
-    protected override string[] GetTableNames()
-    {
-        var result = new List<string>();
-        var rows = SqlStorage.QueryUnchecked("EXEC stables @table_owner='dbo',@table_qualifier='" + Name + "';");
-        foreach (var row in rows)
-        {
-            var tableName = row[2]?.ToString();
-            if (tableName is not null) result.Add(tableName);
-        }
-
-        return [.. result];
-    }
+    protected override string[] GetTableNames() =>
+        QueryNames("TABLES", "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_TYPE = 'BASE TABLE'");
 
     #endregion Protected Methods
 
@@ -313,6 +302,10 @@ public sealed class MssqlDatabase : SqlDatabase
 
     /// <inheritdoc/>
     public override ITable GetTable(string tableName, TableFlags flags) => MssqlTable.Connect(this, flags, tableName);
+
+    /// <inheritdoc/>
+    public override string[] GetViewNames() =>
+        QueryNames("TABLES", "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_TYPE = 'VIEW'");
 
     #endregion Public Methods
 }

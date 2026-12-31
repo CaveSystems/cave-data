@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Cave.Data.Sql;
@@ -13,19 +12,8 @@ public sealed class MysqlDatabase : SqlDatabase
     #region Protected Methods
 
     /// <inheritdoc/>
-    protected override string[] GetTableNames()
-    {
-        var result = new List<string>();
-        var rows = SqlStorage.QueryUnchecked(database: "information_schema", table: "TABLES",
-            cmd: "SELECT table_name,table_schema,table_type FROM information_schema.TABLES where table_type='BASE TABLE' AND table_schema LIKE " +
-            SqlStorage.EscapeString(Name));
-        foreach (var row in rows)
-        {
-            result.Add(row[0]?.ToString() ?? throw new InvalidOperationException("information_schema did not return table name!"));
-        }
-
-        return [.. result];
-    }
+    protected override string[] GetTableNames() =>
+        QueryNames("TABLES", "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE'");
 
     #endregion Protected Methods
 
@@ -461,6 +449,10 @@ public sealed class MysqlDatabase : SqlDatabase
 
     /// <inheritdoc/>
     public override ITable GetTable(string tableName, TableFlags flags) => MysqlTable.Connect(this, flags, tableName);
+
+    /// <inheritdoc/>
+    public override string[] GetViewNames() =>
+        QueryNames("TABLES", "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'VIEW'");
 
     #endregion Public Methods
 }

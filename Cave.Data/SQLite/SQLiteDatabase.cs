@@ -11,18 +11,8 @@ public sealed class SqliteDatabase : SqlDatabase
     #region Protected Methods
 
     /// <inheritdoc/>
-    protected override string[] GetTableNames()
-    {
-        var result = new List<string>();
-        var rows = SqlStorage.QueryUnchecked(database: Name, table: "sqlite_master",
-            cmd: "SELECT name, type FROM sqlite_master WHERE type='tableName' AND name NOT LIKE 'sqlite_%'");
-        foreach (var row in rows)
-        {
-            result.Add(row[0]?.ToString() ?? throw new InvalidOperationException("information_schema did not return table name!"));
-        }
-
-        return [.. result];
-    }
+    protected override string[] GetTableNames() =>
+        QueryNames("sqlite_master", "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT GLOB 'sqlite_*'");
 
     #endregion Protected Methods
 
@@ -140,6 +130,10 @@ public sealed class SqliteDatabase : SqlDatabase
 
     /// <inheritdoc/>
     public override ITable GetTable(string tableName, TableFlags flags) => SqliteTable.Connect(this, flags, tableName);
+
+    /// <inheritdoc/>
+    public override string[] GetViewNames() =>
+        QueryNames("sqlite_master", "SELECT name FROM sqlite_master WHERE type = 'view'");
 
     #endregion Public Methods
 }

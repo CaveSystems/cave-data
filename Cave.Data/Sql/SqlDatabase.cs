@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 namespace Cave.Data.Sql;
 
@@ -35,6 +36,14 @@ public abstract class SqlDatabase : Database
 
     #endregion Protected Properties
 
+    #region Protected Methods
+
+    /// <summary>Reads object names from the first column of a catalog query.</summary>
+    protected string[] QueryNames(string catalog, SqlCmd command) =>
+        SqlStorage.QueryUnchecked(command, Name, catalog).Select(row => row[0]?.ToString()).Where(name => name is not null).ToArray()!;
+
+    #endregion Protected Methods
+
     #region Public Properties
 
     /// <summary>Gets a value indicating whether this instance was closed.</summary>
@@ -58,6 +67,9 @@ public abstract class SqlDatabase : Database
     /// <inheritdoc/>
     public override void DeleteTable(string tableName) =>
         SqlStorage.Execute(database: Name, table: tableName, cmd: "DROP TABLE " + SqlStorage.FQTN(Name, tableName));
+
+    /// <summary>Gets the names of views separately from <see cref="Database.TableNames"/>.</summary>
+    public virtual string[] GetViewNames() => [];
 
     #endregion Public Methods
 }
